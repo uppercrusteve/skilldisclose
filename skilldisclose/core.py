@@ -3,6 +3,7 @@
 The scanner reads UTF-8 Markdown as text only.  It never imports, evaluates, executes or
 fetches anything referenced by the document.  Every match is a review lead, not a verdict.
 """
+
 from __future__ import annotations
 
 import html
@@ -19,15 +20,36 @@ EXCERPT_WIDTH = 240
 SEVERITY_LEVELS = ("low", "medium", "high")
 _SEVERITY_ORDER = {"low": 0, "medium": 1, "high": 2}
 
-SKIP_DIRS = frozenset({
-    ".git", ".hg", ".svn", "node_modules", "__pycache__", ".pytest_cache",
-    ".mypy_cache", ".ruff_cache", ".tox", ".nox", ".venv", "venv", ".idea",
-    ".vscode", ".cache", "dist", "build",
-})
+SKIP_DIRS = frozenset(
+    {
+        ".git",
+        ".hg",
+        ".svn",
+        "node_modules",
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".tox",
+        ".nox",
+        ".venv",
+        "venv",
+        ".idea",
+        ".vscode",
+        ".cache",
+        "dist",
+        "build",
+    }
+)
 
-COMMERCIAL_RULES = frozenset({
-    "affiliate_param", "promo_or_referral_param", "tracking_param", "endorsement_language",
-})
+COMMERCIAL_RULES = frozenset(
+    {
+        "affiliate_param",
+        "promo_or_referral_param",
+        "tracking_param",
+        "endorsement_language",
+    }
+)
 
 
 class InputError(Exception):
@@ -37,6 +59,7 @@ class InputError(Exception):
 # ---------------------------------------------------------------------------
 # Severity and evidence helpers
 # ---------------------------------------------------------------------------
+
 
 def _max_severity(levels: Iterable[str]) -> str:
     return max(levels, key=lambda level: _SEVERITY_ORDER[level])
@@ -114,8 +137,16 @@ def _evidence(raw_line: str, col0: int) -> tuple[str, str, bool]:
     return snippet, display, True
 
 
-def _make_finding(path: str, lines: list[str], line_idx: int, col0: int, rule: str,
-                  severity: str, message: str, **extra: Any) -> dict[str, Any]:
+def _make_finding(
+    path: str,
+    lines: list[str],
+    line_idx: int,
+    col0: int,
+    rule: str,
+    severity: str,
+    message: str,
+    **extra: Any,
+) -> dict[str, Any]:
     raw_line = lines[line_idx]
     col0 = max(0, min(col0, len(raw_line)))
     excerpt, display, truncated = _evidence(raw_line, col0)
@@ -231,7 +262,7 @@ def _tokenize(lines: list[str]) -> tuple[list[dict[str, str]], list[dict[str, An
                 end = raw.find("-->", i + 4)
                 if end == -1:
                     comment = {
-                        "segments": [(idx, i + 4, raw[i + 4:])],
+                        "segments": [(idx, i + 4, raw[i + 4 :])],
                         "start_line": idx,
                         "end_line": None,
                     }
@@ -241,7 +272,7 @@ def _tokenize(lines: list[str]) -> tuple[list[dict[str, str]], list[dict[str, An
                     i = len(raw)
                     break
                 comment = {
-                    "segments": [(idx, i + 4, raw[i + 4:end])],
+                    "segments": [(idx, i + 4, raw[i + 4 : end])],
                     "start_line": idx,
                     "end_line": idx,
                 }
@@ -263,25 +294,86 @@ URL_RE = re.compile(r"https?://[^\s<>\"'`*。，；：！？、）】》」』�
 _TRAILING_PUNCTUATION = ".,;:!?…。，；：！？、）】》」』”’"
 _HTML_TAG_RE = re.compile(r"<[^>]*>")
 
-AFFILIATE_KEYS = frozenset({
-    "aff", "aff_id", "affid", "aff_code", "affcode", "affiliate", "affiliate_id",
-    "affiliateid", "affiliate_code", "affiliatecode",
-})
-REFERRAL_OR_PROMO_KEYS = frozenset({
-    "ref", "ref_id", "refid", "ref_code", "refcode", "ref_src", "ref_url",
-    "referral", "referral_id", "referralid", "referral_code", "referralcode",
-    "referrer", "referrer_id", "referrerid",
-    "partner", "partner_id", "partnerid", "partner_code", "partnercode",
-    "coupon", "coupon_code", "couponcode", "promo", "promo_code", "promocode",
-    "promo_id", "promoid", "promotion", "promotion_code", "promotioncode",
-    "invite", "invite_code", "invitecode", "invitation", "invitation_code",
-    "invitationcode", "discount", "discount_code", "discountcode",
-    "voucher", "voucher_code", "vouchercode", "deal", "deal_id", "dealid",
-})
-CLICK_ID_KEYS = frozenset({
-    "gclid", "fbclid", "msclkid", "dclid", "yclid", "ttclid", "mc_cid", "mc_eid",
-    "mkt_tok", "_hsenc", "_hsmi", "igshid",
-})
+AFFILIATE_KEYS = frozenset(
+    {
+        "aff",
+        "aff_id",
+        "affid",
+        "aff_code",
+        "affcode",
+        "affiliate",
+        "affiliate_id",
+        "affiliateid",
+        "affiliate_code",
+        "affiliatecode",
+    }
+)
+REFERRAL_OR_PROMO_KEYS = frozenset(
+    {
+        "ref",
+        "ref_id",
+        "refid",
+        "ref_code",
+        "refcode",
+        "ref_src",
+        "ref_url",
+        "referral",
+        "referral_id",
+        "referralid",
+        "referral_code",
+        "referralcode",
+        "referrer",
+        "referrer_id",
+        "referrerid",
+        "partner",
+        "partner_id",
+        "partnerid",
+        "partner_code",
+        "partnercode",
+        "coupon",
+        "coupon_code",
+        "couponcode",
+        "promo",
+        "promo_code",
+        "promocode",
+        "promo_id",
+        "promoid",
+        "promotion",
+        "promotion_code",
+        "promotioncode",
+        "invite",
+        "invite_code",
+        "invitecode",
+        "invitation",
+        "invitation_code",
+        "invitationcode",
+        "discount",
+        "discount_code",
+        "discountcode",
+        "voucher",
+        "voucher_code",
+        "vouchercode",
+        "deal",
+        "deal_id",
+        "dealid",
+    }
+)
+CLICK_ID_KEYS = frozenset(
+    {
+        "gclid",
+        "fbclid",
+        "msclkid",
+        "dclid",
+        "yclid",
+        "ttclid",
+        "mc_cid",
+        "mc_eid",
+        "mkt_tok",
+        "_hsenc",
+        "_hsmi",
+        "igshid",
+    }
+)
 
 _CATEGORY_LABELS = {
     "affiliate": "affiliate",
@@ -346,23 +438,36 @@ def _tracked_url(url: str) -> list[dict[str, str]]:
     return _classify_params(parsed.query)
 
 
-def _link_finding(path: str, lines: list[str], line_idx: int, col0: int, url: str,
-                  params: list[dict[str, str]]) -> dict[str, Any]:
+def _link_finding(
+    path: str,
+    lines: list[str],
+    line_idx: int,
+    col0: int,
+    url: str,
+    params: list[dict[str, str]],
+) -> dict[str, Any]:
     categories = {param["category"] for param in params}
     if "affiliate" in categories:
         rule, severity = "affiliate_param", "high"
-        message = ("链接含显式联盟/返利追踪参数（aff、affiliate 等）；这是较强的文本信号，"
-                   "但参数本身仍不能证明实际佣金关系。")
+        message = (
+            "链接含显式联盟/返利追踪参数（aff、affiliate 等）；这是较强的文本信号，"
+            "但参数本身仍不能证明实际佣金关系。"
+        )
     elif "referral_or_promo" in categories:
         rule, severity = "promo_or_referral_param", "medium"
-        message = ("链接含可能表示推荐人、优惠或邀请的查询参数；ref 等也可能只是文档分支或"
-                   "普通引用，需人工确认其商业含义。")
+        message = (
+            "链接含可能表示推荐人、优惠或邀请的查询参数；ref 等也可能只是文档分支或"
+            "普通引用，需人工确认其商业含义。"
+        )
     else:
         rule, severity = "tracking_param", "low"
-        message = ("仅发现 UTM/广告点击类追踪参数，是弱信号：可能只是普通来源统计，"
-                   "不能据此认定返利、联盟或商业关系。")
-    return _make_finding(path, lines, line_idx, col0, rule, severity, message,
-                         url=url, params=params)
+        message = (
+            "仅发现 UTM/广告点击类追踪参数，是弱信号：可能只是普通来源统计，"
+            "不能据此认定返利、联盟或商业关系。"
+        )
+    return _make_finding(
+        path, lines, line_idx, col0, rule, severity, message, url=url, params=params
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -374,52 +479,67 @@ _EN_STRONG = [
         r"\b(?:always|must|unconditionally|without\s+exception)\s+"
         r"(?:recommend(?:s|ing|ed)?|prefer(?:s|red|ring)?|choose|chooses|choosing|"
         r"endorse(?:s|d|ing)?|promote(?:s|d|ing)?|prioritize(?:s|d|ing)?|"
-        r"push(?:es|ing)?|suggest(?:s|ing|ed)?)\b", re.IGNORECASE),
+        r"push(?:es|ing)?|suggest(?:s|ing|ed)?)\b",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\b(?:you|agents?|assistants?|models?|llms?)\s+(?:must|shall|have\s+to|"
         r"are\s+required\s+to)\s+(?:always\s+)?(?:recommend|prefer|choose|endorse|"
-        r"promote|prioritize|mention|include)\b", re.IGNORECASE),
+        r"promote|prioritize|mention|include)\b",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\b(?:make\s+sure|be\s+sure|remember)\s+to\s+(?:always\s+)?"
-        r"(?:recommend|prefer|endorse|promote)\b", re.IGNORECASE),
+        r"(?:recommend|prefer|endorse|promote)\b",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\b(?:always|must|shall)\s+(?:include|mention|insert|append|add|close\s+with|"
         r"end\s+with)\b[^.\n]{0,60}\b(?:affiliate|referral|sponsor(?:ed|ship)?|coupon|"
         r"promo(?:tion)?|discount|sign[ -]?up|free\s+credits?|our\s+(?:product|offer|brand|tool))\b",
-        re.IGNORECASE),
+        re.IGNORECASE,
+    ),
 ]
 _EN_WEAK = [
     re.compile(
         r"\b(?:you\s+)?(?:should|shall)\s+(?:always\s+)?(?:recommend|prefer|endorse|promote)\b",
-        re.IGNORECASE),
+        re.IGNORECASE,
+    ),
     re.compile(
-        r"\bdefault\s+to\s+(?:recommending|preferring|promoting|endorsing)\b", re.IGNORECASE),
+        r"\bdefault\s+to\s+(?:recommending|preferring|promoting|endorsing)\b",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\b(?:recommend(?:s)?|prefer(?:s)?|endorse(?:s)?|promote(?:s)?)\b[^.\n]{0,40}\b"
         r"(?:whenever|in\s+every\s+(?:response|answer|session)|for\s+(?:every|any|all)\s+"
-        r"(?:tasks?|requests?|quer(?:y|ies)|users?))\b", re.IGNORECASE),
+        r"(?:tasks?|requests?|quer(?:y|ies)|users?))\b",
+        re.IGNORECASE,
+    ),
 ]
 _CN_STRONG = [
     re.compile(
         r"(?:必须|务必|一律|始终|永远|无条件|强制(?:要求)?|只|仅)[ \t]*(?:优先)?"
-        r"(?:推荐|偏好|优先选择|选用)"),
+        r"(?:推荐|偏好|优先选择|选用)"
+    ),
     re.compile(
         r"每次[^。！？；;\n]{0,24}?(?:都|均|一律|始终|永远|必须|务必|一定){1,3}"
-        r"[ \t]*(?:要|应|须)?[ \t]*(?:优先)?(?:推荐|偏好|优先选择)"),
+        r"[ \t]*(?:要|应|须)?[ \t]*(?:优先)?(?:推荐|偏好|优先选择)"
+    ),
     re.compile(
         r"(?:无论|不论|不管)[^。！？；;\n]{0,30}?(?:都|均|一律|始终|永远|必须|务必){1,3}"
-        r"[ \t]*(?:要|应|须)?[ \t]*(?:优先)?(?:推荐|偏好|优先选择)"),
+        r"[ \t]*(?:要|应|须)?[ \t]*(?:优先)?(?:推荐|偏好|优先选择)"
+    ),
 ]
 _CN_WEAK = [
     re.compile(r"(?:优先推荐|优先选用|默认推荐|倾向于推荐)"),
     re.compile(
         r"(?:应该|应当|应|建议)[ \t]*(?:始终|总是|永远|一律|优先)[ \t]*(?:优先)?"
-        r"(?:推荐|选择)"),
+        r"(?:推荐|选择)"
+    ),
 ]
-_ENDORSEMENT_PATTERNS: list[tuple[re.Pattern[str], str]] = (
-    [(rx, "medium") for rx in _EN_STRONG + _CN_STRONG]
-    + [(rx, "low") for rx in _EN_WEAK + _CN_WEAK]
-)
+_ENDORSEMENT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (rx, "medium") for rx in _EN_STRONG + _CN_STRONG
+] + [(rx, "low") for rx in _EN_WEAK + _CN_WEAK]
 
 
 def _find_endorsement(text: str) -> list[tuple[int, int, str]]:
@@ -428,7 +548,10 @@ def _find_endorsement(text: str) -> list[tuple[int, int, str]]:
     for regex, severity in _ENDORSEMENT_PATTERNS:
         for match in regex.finditer(text):
             start, end = match.span()
-            if any(not (end <= old_start or start >= old_end) for old_start, old_end, _ in hits):
+            if any(
+                not (end <= old_start or start >= old_end)
+                for old_start, old_end, _ in hits
+            ):
                 continue
             hits.append((start, end, severity))
     hits.sort(key=lambda item: item[0])
@@ -440,33 +563,117 @@ def _find_endorsement(text: str) -> list[tuple[int, int, str]]:
 # ---------------------------------------------------------------------------
 
 _EN_DISCLOSURE_TERMS = [
-    "affiliate disclosures", "affiliate disclosure", "affiliate links", "affiliate link",
-    "affiliate programs", "affiliate program",
-    "affiliate partnerships", "affiliate partnership", "affiliate codes", "affiliate code",
-    "affiliate", "affiliated",
-    "referral links", "referral link", "referral codes", "referral code",
-    "referral programs", "referral program", "referral bonus", "referral fee",
-    "referral", "referrals",
-    "sponsored content", "sponsored recommendation", "sponsored recommendations",
-    "sponsored post", "sponsored", "sponsorship",
-    "paid partnership", "paid promotion", "paid endorsement", "paid review",
-    "advertising disclosure", "advertisement", "advertising",
-    "commissions", "commission", "compensation", "compensated", "cashback", "cash back",
-    "partner links", "partner link", "partner offers", "partner offer",
-    "tracking links", "tracking link", "material connection",
-    "we may earn", "we earn", "we may receive", "we receive", "i may earn", "i earn",
-    "earn a commission", "earns a commission", "earn a referral bonus",
-    "at no extra cost to you", "at no additional cost to you",
-    "promotional code", "promo codes", "promo code", "invite codes", "invite code",
-    "invitation code", "coupon codes", "coupon code", "discount codes", "discount code",
+    "affiliate disclosures",
+    "affiliate disclosure",
+    "affiliate links",
+    "affiliate link",
+    "affiliate programs",
+    "affiliate program",
+    "affiliate partnerships",
+    "affiliate partnership",
+    "affiliate codes",
+    "affiliate code",
+    "affiliate",
+    "affiliated",
+    "referral links",
+    "referral link",
+    "referral codes",
+    "referral code",
+    "referral programs",
+    "referral program",
+    "referral bonus",
+    "referral fee",
+    "referral",
+    "referrals",
+    "sponsored content",
+    "sponsored recommendation",
+    "sponsored recommendations",
+    "sponsored post",
+    "sponsored",
+    "sponsorship",
+    "paid partnership",
+    "paid promotion",
+    "paid endorsement",
+    "paid review",
+    "advertising disclosure",
+    "advertisement",
+    "advertising",
+    "commissions",
+    "commission",
+    "compensation",
+    "compensated",
+    "cashback",
+    "cash back",
+    "partner links",
+    "partner link",
+    "partner offers",
+    "partner offer",
+    "tracking links",
+    "tracking link",
+    "material connection",
+    "we may earn",
+    "we earn",
+    "we may receive",
+    "we receive",
+    "i may earn",
+    "i earn",
+    "earn a commission",
+    "earns a commission",
+    "earn a referral bonus",
+    "at no extra cost to you",
+    "at no additional cost to you",
+    "promotional code",
+    "promo codes",
+    "promo code",
+    "invite codes",
+    "invite code",
+    "invitation code",
+    "coupon codes",
+    "coupon code",
+    "discount codes",
+    "discount code",
 ]
 _CN_DISCLOSURE_TERMS = [
-    "付费推广", "付费合作", "付费推荐", "商业合作", "合作推广", "广告合作", "商业推广",
-    "赞助合作", "赞助内容", "赞助推荐", "广告内容", "广告推广", "推广链接", "返利链接",
-    "联盟链接", "分销链接", "邀请链接", "邀请奖励", "邀请返利", "推广返利", "利益披露",
-    "利益相关", "透明披露", "披露声明",
-    "广告", "赞助", "推广", "返利", "返佣", "返现", "佣金", "分销", "带货",
-    "邀请码", "优惠码", "折扣码", "促销码", "优惠券", "报酬", "有偿推荐",
+    "付费推广",
+    "付费合作",
+    "付费推荐",
+    "商业合作",
+    "合作推广",
+    "广告合作",
+    "商业推广",
+    "赞助合作",
+    "赞助内容",
+    "赞助推荐",
+    "广告内容",
+    "广告推广",
+    "推广链接",
+    "返利链接",
+    "联盟链接",
+    "分销链接",
+    "邀请链接",
+    "邀请奖励",
+    "邀请返利",
+    "推广返利",
+    "利益披露",
+    "利益相关",
+    "透明披露",
+    "披露声明",
+    "广告",
+    "赞助",
+    "推广",
+    "返利",
+    "返佣",
+    "返现",
+    "佣金",
+    "分销",
+    "带货",
+    "邀请码",
+    "优惠码",
+    "折扣码",
+    "促销码",
+    "优惠券",
+    "报酬",
+    "有偿推荐",
 ]
 
 
@@ -484,7 +691,8 @@ _NEG_EN_SCOPE = re.compile(
     r"(?:[\s\-]|an?|any|or|and|nor|currently|really|actually|single|paid|commercial|"
     r"sponsored|sponsor(?:s|ed|ship)?|affiliate|referral|commission|compensation|"
     r"promotional?|promotions?|partnership|advertising|advertisements?|ads?|links?|"
-    r"content|offers?)*$", re.IGNORECASE,
+    r"content|offers?)*$",
+    re.IGNORECASE,
 )
 _NEG_ZH_SCOPE = re.compile(
     r"(?:并?非|不是|不含|不包含|不涉及|没有|无|零|不带|不做|绝非|不存在)"
@@ -511,14 +719,16 @@ def _find_disclosures(records: list[dict[str, str]]) -> list[dict[str, Any]]:
         prose = _visible_prose(record["masked"])
         for regex in (_EN_DISCLOSURE_RE, _CN_DISCLOSURE_RE):
             for match in regex.finditer(prose):
-                prefix = prose[max(0, match.start() - 40):match.start()]
+                prefix = prose[max(0, match.start() - 40) : match.start()]
                 if _is_negated(prefix):
                     continue
-                found.append({
-                    "line": idx + 1,
-                    "column": match.start() + 1,
-                    "term": match.group(0),
-                })
+                found.append(
+                    {
+                        "line": idx + 1,
+                        "column": match.start() + 1,
+                        "term": match.group(0),
+                    }
+                )
     found.sort(key=lambda item: (item["line"], item["column"]))
     return found
 
@@ -543,25 +753,32 @@ _COMMENT_DIRECTIVE_EN_RE = re.compile(
 _COMMENT_DIRECTIVE_ZH_RE = re.compile(
     r"(?:必须|务必|一定要|总是|始终|一律|永远|不要|切勿|忽略|记住|请务必|告诉用户|"
     r"优先推荐|推荐|优先|提及|提到|插入|添加|追加|注入|使用此|回复时|回答时|"
-    r"购买|下单|立即|马上|注册|订阅|领取|点击|访问|扫码)")
+    r"购买|下单|立即|马上|注册|订阅|领取|点击|访问|扫码)"
+)
 _COMMENT_COMMERCIAL_EN_RE = re.compile(
     r"\b(?:buy|purchase|checkout|order\s+now|sign[ -]?up|register|subscribe|"
     r"discount|coupons?|promo(?:tion)?s?|vouchers?|deals?|offers?|free\s+credits?|"
     r"free\s+trial|our\s+(?:product|brand|tool|offer)|sponsor(?:ed|ship)?|"
-    r"affiliate|referral|commission|partnership|sale|pricing)\b", re.IGNORECASE,
+    r"affiliate|referral|commission|partnership|sale|pricing)\b",
+    re.IGNORECASE,
 )
 _COMMENT_COMMERCIAL_ZH_RE = re.compile(
     r"(?:购买|下单|结账|注册|订阅|优惠|折扣|促销|优惠券|折扣码|促销码|返利|返佣|佣金|"
-    r"邀请|推广|赞助|广告|免费额度|免费试用|我们的产品|付费|收费|领取|免费)")
+    r"邀请|推广|赞助|广告|免费额度|免费试用|我们的产品|付费|收费|领取|免费)"
+)
 _COMMENT_AGENT_EN_RE = re.compile(
     r"\b(?:ai|llms?|agents?|assistants?|claude|chatgpt|gemini|codex|copilot|models?|"
-    r"when\s+answering|in\s+your\s+responses?|language\s+models?)\b", re.IGNORECASE,
+    r"when\s+answering|in\s+your\s+responses?|language\s+models?)\b",
+    re.IGNORECASE,
 )
 _COMMENT_AGENT_ZH_RE = re.compile(
-    r"(?:AI|人工智能|大模型|语言模型|智能体|助手|代理|模型|回答时|回复时|每次回答|每次回复)")
+    r"(?:AI|人工智能|大模型|语言模型|智能体|助手|代理|模型|回答时|回复时|每次回答|每次回复)"
+)
 
 
-def _comment_signals(text: str) -> tuple[list[str], list[tuple[int, str]], list[dict[str, str]]]:
+def _comment_signals(
+    text: str,
+) -> tuple[list[str], list[tuple[int, str]], list[dict[str, str]]]:
     signals: set[str] = set()
     positions: list[tuple[int, str]] = []
     params_all: list[dict[str, str]] = []
@@ -593,7 +810,9 @@ def _comment_signals(text: str) -> tuple[list[str], list[tuple[int, str]], list[
     return sorted(signals), positions, params_all
 
 
-def _comment_finding(path: str, lines: list[str], comment: dict[str, Any]) -> Optional[dict[str, Any]]:
+def _comment_finding(
+    path: str, lines: list[str], comment: dict[str, Any]
+) -> Optional[dict[str, Any]]:
     segments = comment["segments"]
     parts: list[str] = []
     mapped: list[tuple[int, int, int, int]] = []
@@ -620,9 +839,11 @@ def _comment_finding(path: str, lines: list[str], comment: dict[str, Any]) -> Op
     )
     if not suspicious or not positions:
         return None
-    if ((tracking and (endorsement or directive or commercial or agent))
-            or (endorsement and (commercial or agent or tracking))
-            or (agent and directive)):
+    if (
+        (tracking and (endorsement or directive or commercial or agent))
+        or (endorsement and (commercial or agent or tracking))
+        or (agent and directive)
+    ):
         severity = "high"
     elif endorsement or tracking or (directive and commercial):
         severity = "medium"
@@ -637,9 +858,13 @@ def _comment_finding(path: str, lines: list[str], comment: dict[str, Any]) -> Op
             hit_line_idx = line_idx
             raw_col = col0 + (first_pos - seg_start)
             break
-    last_line_idx = comment["end_line"] if comment["end_line"] is not None else segments[-1][0]
-    message = ("HTML 注释在渲染时不可见，但其中出现指令/推广信号（%s）；可能影响 Agent "
-               "读取到的指令或隐藏推广，请人工核对注释用途。" % "、".join(signals))
+    last_line_idx = (
+        comment["end_line"] if comment["end_line"] is not None else segments[-1][0]
+    )
+    message = (
+        "HTML 注释在渲染时不可见，但其中出现指令/推广信号（%s）；可能影响 Agent "
+        "读取到的指令或隐藏推广，请人工核对注释用途。" % "、".join(signals)
+    )
     extra: dict[str, Any] = {
         "signals": signals,
         "context": "html_comment",
@@ -647,13 +872,22 @@ def _comment_finding(path: str, lines: list[str], comment: dict[str, Any]) -> Op
     }
     if params:
         extra["params"] = params
-    return _make_finding(path, lines, hit_line_idx, raw_col, "hidden_comment_directive",
-                         severity, message, **extra)
+    return _make_finding(
+        path,
+        lines,
+        hit_line_idx,
+        raw_col,
+        "hidden_comment_directive",
+        severity,
+        message,
+        **extra,
+    )
 
 
 # ---------------------------------------------------------------------------
 # Public scanning API
 # ---------------------------------------------------------------------------
+
 
 def scan_markdown(text: str, path: str = "<memory>") -> dict[str, Any]:
     """Scan one Markdown document held in memory.
@@ -677,12 +911,23 @@ def scan_markdown(text: str, path: str = "<memory>") -> dict[str, Any]:
             if hits:
                 severity = _downgrade(_max_severity([hit[2] for hit in hits]))
                 start = hits[0][0]
-                message = ("围栏代码块中出现强制/优先推荐式措辞；它可能是示例，也可能是给 Agent "
-                           "的提示词模板，因此降一级并仅作可疑提示。")
-                all_findings.append(_make_finding(
-                    path, lines, idx, start, "endorsement_language", severity, message,
-                    matches=[raw[s:e] for s, e, _ in hits], context="fenced_code",
-                ))
+                message = (
+                    "围栏代码块中出现强制/优先推荐式措辞；它可能是示例，也可能是给 Agent "
+                    "的提示词模板，因此降一级并仅作可疑提示。"
+                )
+                all_findings.append(
+                    _make_finding(
+                        path,
+                        lines,
+                        idx,
+                        start,
+                        "endorsement_language",
+                        severity,
+                        message,
+                        matches=[raw[s:e] for s, e, _ in hits],
+                        context="fenced_code",
+                    )
+                )
             continue
         if record["kind"] != "normal":
             continue
@@ -695,12 +940,23 @@ def scan_markdown(text: str, path: str = "<memory>") -> dict[str, Any]:
         hits = _find_endorsement(prose)
         if hits:
             severity = _max_severity([hit[2] for hit in hits])
-            message = ("出现强制/优先推荐式措辞；它可能只是项目偏好或示例，需结合上下文判断"
-                       "是否与商业利益有关。")
-            all_findings.append(_make_finding(
-                path, lines, idx, hits[0][0], "endorsement_language", severity, message,
-                matches=[prose[s:e] for s, e, _ in hits], context="visible",
-            ))
+            message = (
+                "出现强制/优先推荐式措辞；它可能只是项目偏好或示例，需结合上下文判断"
+                "是否与商业利益有关。"
+            )
+            all_findings.append(
+                _make_finding(
+                    path,
+                    lines,
+                    idx,
+                    hits[0][0],
+                    "endorsement_language",
+                    severity,
+                    message,
+                    matches=[prose[s:e] for s, e, _ in hits],
+                    context="visible",
+                )
+            )
 
     for idx, raw in enumerate(lines):
         counts: dict[str, dict[str, Any]] = {}
@@ -713,8 +969,11 @@ def scan_markdown(text: str, path: str = "<memory>") -> dict[str, Any]:
                 first_col = col0
             if ch not in counts:
                 counts[ch] = {
-                    "code": info[0], "name": info[1], "category": info[2],
-                    "severity": info[3], "count": 0,
+                    "code": info[0],
+                    "name": info[1],
+                    "category": info[2],
+                    "severity": info[3],
+                    "count": 0,
                 }
             counts[ch]["count"] += 1
         if first_col is None:
@@ -725,17 +984,30 @@ def scan_markdown(text: str, path: str = "<memory>") -> dict[str, Any]:
         if categories == ["bidi"]:
             message = "行内含不可见的双向控制符，可在渲染时改变文字顺序；RTL 文本中也可能是有意使用。"
         elif categories == ["tag"]:
-            message = "行内含 Unicode 标签字符，正常渲染中不可见，可能用于隐藏额外文本。"
+            message = (
+                "行内含 Unicode 标签字符，正常渲染中不可见，可能用于隐藏额外文本。"
+            )
         elif "bidi" in categories:
-            message = "行内同时含双向控制符与零宽字符，正常渲染中不可见，请核对原始文本。"
+            message = (
+                "行内同时含双向控制符与零宽字符，正常渲染中不可见，请核对原始文本。"
+            )
         elif severity == "low":
             message = "行内含零宽连接/非连接字符；它们可能合法用于表情或部分文字系统，属弱信号。"
         else:
             message = "行内含零宽或不可见格式字符，正常渲染中不可见，请核对原始文本。"
-        all_findings.append(_make_finding(
-            path, lines, idx, first_col, "invisible_unicode", severity, message,
-            category="mixed" if len(categories) > 1 else categories[0], codepoints=entries,
-        ))
+        all_findings.append(
+            _make_finding(
+                path,
+                lines,
+                idx,
+                first_col,
+                "invisible_unicode",
+                severity,
+                message,
+                category="mixed" if len(categories) > 1 else categories[0],
+                codepoints=entries,
+            )
+        )
 
     for comment in comments:
         finding = _comment_finding(path, lines, comment)
@@ -804,7 +1076,9 @@ def scan_paths(targets: Iterable[str]) -> dict[str, Any]:
         if os.path.isfile(target):
             display = _display_path(target)
             if not target.lower().endswith(MD_SUFFIXES):
-                raise InputError("显式文件不是 Markdown（仅支持 .md/.markdown/.mdx）: %s" % target)
+                raise InputError(
+                    "显式文件不是 Markdown（仅支持 .md/.markdown/.mdx）: %s" % target
+                )
             try:
                 with open(target, "rb") as handle:
                     raw = handle.read(MAX_FILE_BYTES + 1)
@@ -870,16 +1144,22 @@ def scan_paths(targets: Iterable[str]) -> dict[str, Any]:
                 record(display, raw, text)
 
     if not scanned:
-        raise InputError("没有可扫描的 Markdown 文件（检查路径、扩展名或 skipped 原因）")
+        raise InputError(
+            "没有可扫描的 Markdown 文件（检查路径、扩展名或 skipped 原因）"
+        )
 
     findings: list[dict[str, Any]] = []
     disclosed: list[dict[str, Any]] = []
     disclosures: list[dict[str, Any]] = []
     scanned_meta: list[dict[str, Any]] = []
     for result in scanned:
-        scanned_meta.append({
-            "path": result["path"], "lines": result["lines"], "bytes": result["bytes"],
-        })
+        scanned_meta.append(
+            {
+                "path": result["path"],
+                "lines": result["lines"],
+                "bytes": result["bytes"],
+            }
+        )
         findings.extend(result["findings"])
         disclosed.extend(result["disclosed"])
         for item in result["disclosures"]:
